@@ -38,7 +38,7 @@
 - Ветка сейчас: **`master`** (`001770e`), **127 коммитов** (`git rev-list --count HEAD`), дерево содержит созданные незакоммиченные файлы спецификации, плана и этого handoff (в Task 0 Step 3 после снятия эталона `master` перенести их на новую ветку **`studio-ready`** и закоммитить первым коммитом № 128!).
 - Старую ветку `studio` (историческая ветка черновика от 04.11.2026) и ветки `foyer`, `roof`, `modular`, `big-patch-*` **не трогать** — работать в новой ветке **`studio-ready`** от актуального `master`.
 - **Бэкап (`AGENTS.md` §5):** ближайшие обязательные рубежи — коммиты **№ 130** и **№ 140**, плюс финальный релизный бэкап в Task 10 Step 5. После каждого коммита проверять `(git rev-list --count HEAD) % 10 === 0` → `cd app; npm.cmd run backup` → проверить `VERIFIED (100% MATCH)` для зеркала и снимка + `tar.exe -tf` на `.zip`.
-- Окружение: Windows, PowerShell; каждая команда `run_command` стартует в новой сессии — всегда начинать с `cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"` и вызывать `npm.cmd` / `npx.cmd`.
+- Окружение: Windows, PowerShell; каждая команда `run_command` стартует в новой сессии — всегда начинать с `cd "W:\Projects\fest-3dmodels-and-stages\app"` и вызывать `npm.cmd` / `npx.cmd`.
 
 ---
 

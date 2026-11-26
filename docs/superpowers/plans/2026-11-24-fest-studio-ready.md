@@ -70,7 +70,7 @@
 - [x] **Step 1: Проверить чистоту дерева на `master` и снять свежую сборку эталона**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   git status -sb
   npm.cmd run build
   Remove-Item -Recurse -Force review/modular/baseline/dist-studio-ready-base -ErrorAction SilentlyContinue
@@ -82,7 +82,7 @@
 - [x] **Step 2: Снять эталон паритета трёх готовых сцен (`big`, `chamber`, `roof`) и выполнить самопроверку**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   node scripts/parity.mjs capture review/modular/baseline/dist-studio-ready-base
   node scripts/parity.mjs compare review/modular/baseline/dist-studio-ready-base
   ```
@@ -91,7 +91,7 @@
 - [x] **Step 3: Создать рабочую ветку `studio-ready` и зафиксировать документацию планирования**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages"
+  cd "W:\Projects\fest-3dmodels-and-stages"
   git checkout -b studio-ready
   ```
   Если файлы `docs/superpowers/{specs,plans,handoffs}/*2026-11-24-fest-studio-ready*` ещё не закоммичены — закоммитить их первым коммитом ветки (`Документация: спецификация, план и handoff перевода Студии в ready`) и проверить `(git rev-list --count HEAD) % 10 === 0`.
@@ -142,7 +142,7 @@
 - [x] **Step 4: Проверить все юнит-тесты и 100 % паритет `big`, `chamber`, `roof`**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   npx.cmd vitest run
   npm.cmd run build
   node scripts/parity.mjs compare
@@ -425,7 +425,7 @@
 - [x] **Step 2: Снять снимки Студии и визуально сверить рендеры с фотографиями `data/studio/`**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   $env:VENUE='studio'; $env:ROUND='studio-dev'; npm.cmd run shots
   Remove-Item Env:VENUE, Env:ROUND -ErrorAction SilentlyContinue
   ```
@@ -434,7 +434,7 @@
 - [x] **Step 3: Запустить полную проверку `npm.cmd run check` и `parity.mjs compare`**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   npm.cmd run check
   node scripts/parity.mjs compare
   ```
@@ -457,7 +457,7 @@
 - [x] **Step 1: Подготовить снимки раунда `studio-r1` и поднять локальный dev-сервер**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   $env:VENUE='studio'; $env:ROUND='studio-r1'; npm.cmd run shots
   Remove-Item Env:VENUE, Env:ROUND -ErrorAction SilentlyContinue
   ```
@@ -531,7 +531,7 @@
 - [x] **Step 3: Собрать проект, переснять полный 4-площадочный эталон паритета и пройти обязательную самопроверку (`AGENTS.md` §4 п. 3)**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   npm.cmd run build
   Remove-Item -Recurse -Force review/modular/baseline/dist-studio-ready -ErrorAction SilentlyContinue
   Copy-Item -Recurse dist review/modular/baseline/dist-studio-ready
@@ -548,7 +548,7 @@
 - [x] **Step 5: Полная проверка `npm.cmd run check`, финальный коммит и полный 3-уровневый бэкап**
   Run:
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages\app"
+  cd "W:\Projects\fest-3dmodels-and-stages\app"
   npm.cmd run check
   git add -A
   git commit -m "Студия мультимедиа: перевод в ready (40 мест, паритет 4 площадок, документация)"
@@ -559,7 +559,7 @@
 - [x] **Step 6: Живой показ заказчику и слияние в `master` (ТОЧКА ОСТАНОВКИ)**
   Запустить `npm.cmd run dev` для итоговой проверки заказчиком (`desktop.html#v=studio`, `mobile.html#v=studio`, `index.html`). **Только после явного «ок» заказчика:**
   ```powershell
-  cd "d:\Antigravity Projects\fest-3dmodels-and-stages"
+  cd "W:\Projects\fest-3dmodels-and-stages"
   git checkout master
   git merge --no-ff studio-ready
   git push origin master
