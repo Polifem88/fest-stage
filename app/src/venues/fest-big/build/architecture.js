@@ -529,7 +529,7 @@ function buildHall(batch, M) {
   const panelScale = M.wallPanel?.userData?.uvScale || WALL_PANEL_UV_DEFAULT;
   const backD = -H.portalToBoothWall;
   const fy = -FSH;
-  const secondRowD = rowFrontD(1); // -5.70
+  const secondRowD = rowFrontD(1); // -5.20
   const B1 = HALL_CONTOUR_BY_ID.B1;
   const B2 = HALL_CONTOUR_BY_ID.B2;
   const E2 = HALL_CONTOUR_BY_ID.E2;
@@ -545,8 +545,8 @@ function buildHall(batch, M) {
   };
 
   // ===========================================================================
-  //  1. ПОЛ ЗАЛА (криволинейные передние углы -0,85..-0,75, партер, ступени ±7,06
-  //     с треугольными щёчками, гладкие пандусы 9° и горизонтальные тамбуры выходов)
+  //  1. ПОЛ ЗАЛА (криволинейные передние углы -0,85..-0,75, партер, ступени ±6,70
+  //     с треугольными щёчками, гладкие пандусы 9,46° и горизонтальные тамбуры выходов)
   // ===========================================================================
   const floorGeoms = [];
 
@@ -556,7 +556,7 @@ function buildHall(batch, M) {
     floorGeoms.push(buildCornerFloorGrid(side, cornerCuts, CORNER_FLOOR_STEPS_U));
   }
 
-  // 1б. Горизонтальный партер и 1-й ряд кресел d ∈ [-5,70; -2,75]
+  // 1б. Горизонтальный партер и 1-й ряд кресел d ∈ [-5,20; -2,75]
   const rightParterre = outerChain(-FS.depth, secondRowD, 1);
   const leftParterre = outerChain(-FS.depth, secondRowD, -1).reverse();
   floorGeoms.push(hallPlanPoly([...rightParterre, ...leftParterre], () => fy, true));

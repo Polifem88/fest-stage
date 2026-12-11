@@ -62,7 +62,7 @@ export const DIM = {
     seatSetback: 0, // от передней кромки ступени до оси кресла: выводится ниже = rowPitch − seatBackReach − seatRiserGap (0,66)
     frontCornerFloorY: -0.85, // пол у передних косых дверей и вдоль портала в углах зала
     canopyHeightAtPortal: 2.3, // высота низа карниза над полом -0,85 м у портала (+1,45 м)
-    canopyHeightMain: 2.75, // высота низа карниза над пандусом начиная со 2-го ряда (+2,00 → +3,91 м)
+    canopyHeightMain: 2.75, // высота низа карниза над пандусом начиная со 2-го ряда (+2,00 → +4,30 м)
     canopyFasciaH: 0.16, // assumption: вертикальный бортик-фаска карниза на линии ±8,00 м
     canopyFasciaAssumption: true,
     nicheMinDepth: 0.2, // отступ пиков «ёлочки» от верхней серой стены (|X| = 8,20 м)

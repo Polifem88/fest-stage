@@ -8,7 +8,7 @@
 2. `docs/superpowers/specs/2026-10-28-fest-roof-design.md` — **SSOT по размерам и решениям** (стены, конструкция, фермы, 49 приборов, 20 куполов, 6 планировок, слои, виды, экспорт).
 3. `docs/superpowers/plans/2026-10-28-fest-roof-venue.md` — план, задачи 0–16 с интерфейсами и тестами.
 4. Навыки проекта: `.agents/skills/venue-module-authoring/SKILL.md` (основной), `theatrical-stage-rigging`, `stage-lighting-photometry`, `playwright-webgl-qa`, `mobile-cad-touch-ux`, `multi-persona-review`.
-5. Навык исполнения: `superpowers:executing-plans` (`C:\Users\Полифем\.gemini\config\plugins\superpowers\skills\executing-plans\SKILL.md`), а также `test-driven-development`, `verification-before-completion`, `systematic-debugging` по ситуации.
+5. Навык исполнения: `superpowers:executing-plans`, а также `test-driven-development`, `verification-before-completion`, `systematic-debugging` по ситуации.
 6. Эталон реализации: `app/src/venues/fest-chamber/` (index, config, build, export) и тест `app/tests/unit/chamber.test.js`.
 
 ## 1. Режим выполнения (решение заказчика)
@@ -77,7 +77,7 @@
 ## 5. Исходные материалы (`data/roof/`, вне git)
 
 - `Информация о стенах на чертеже.txt`, `Информация о потолке и фермах.txt`, `Информация о зрительном зале.txt`, `Световое оборудование/Описание светового оборудования.txt`.
-- `Условный чертёж сцены под крышей.jpg` — верен по стенам. `Световое оборудование/Схема развеса …jpg` — верна по свету и фермам (стены не совпадают; повёрнута: стены 2–3–4 снизу). Увеличенные кропы схемы: `C:\Users\Полифем\.gemini\antigravity\brain\e5fa3f33-ce72-4a7f-b707-44688e574e62\scratch\q1..q4.png, legend.png` (скрипт `crop.py` там же).
+- `Условный чертёж сцены под крышей.jpg` — верен по стенам. `Световое оборудование/Схема развеса …jpg` — верна по свету и фермам (стены не совпадают; повёрнута: стены 2–3–4 снизу). *(Увеличенные кропы `q1..q4.png`, `legend.png` создавались во временном каталоге сессии проектирования.)*
 - `Схема V-образных косынок между колоннами.jpg`.
 - `Фото/` — 16 снимков. Главные для сверки: «Общий вид на сцену от стен 2-3-4», «Вид на потолок, I-образные колонны, и на стены 2 и 3», «Капитальные балки…», «Венткороб (стена 11)», «Венткороб (стена 9)», «Угол между 13 и 14», «Текстура кирпич».
 

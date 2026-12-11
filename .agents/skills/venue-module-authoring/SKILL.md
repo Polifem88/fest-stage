@@ -78,7 +78,7 @@ description: >-
 ### 4.2. `config/rigging.js` (только при `caps.rigging: true`)
 Описывает подвижные штанкетные и софитные подъёмы:
 - Массив `RIGGING`: объекты вида `{ id: 'Sh1', name: 'Штанкет 1', kind: 'batten', min: 1.2, max: 7.5, rest: 7.2 }`.
-- Вид механики `kind` обязан входить в справочник `app/src/library/rigKinds.js` (`batten` — штанкет, `light` — софит, `track` — дорога занавеса, `side` — боковой штанкет).
+- Вид механики `kind` обязан входить в справочник `app/src/library/rigKinds.js` (`batten` — штанкет, `light` — софит, `track` — дорога занавеса, `side` — боковой штанкет, `truss` — подъёмная ферма).
 - Обязательно соблюдение диапазона: `min <= rest && rest <= max`.
 - Порядок элементов в массиве является частью формата сохранения ссылок — **новые подъёмы добавляются только в конец**.
 - Если на площадке нет подвижной механики, `config/rigging.js` не создаётся, а в паспорте указывается `rigging: null` и `caps.rigging: false`.
@@ -86,7 +86,7 @@ description: >-
 ### 4.3. `config/fixtures.js`
 Описывает спецификацию и развес светового оборудования:
 - `TYPES`: словарь используемых моделей. Типы берутся из общего справочника театра `app/src/library/fixtureTypes.js`. Если площадке требуются собственные типы, они подключаются через функцию `venueTypes(localTypes)` — локальные типы обязательно добавляются в конец, чтобы не сдвинуть палитру цветов режима «чертёж».
-- `SPECS`: технические паспорта из `app/src/library/specs.js`.
+- `SPECS`: технические паспорта из `app/src/library/specs.js`; для локальных типов (`venueTypes(localTypes)`) площадка передаёт собственные паспорта через `fixtures.specs` (`{ ...LIB_SPECS, ...LOCAL_SPECS }`, образец — `BSW200` в `fest-studio/config/fixtures.js`). `validateVenue()` проверяет наличие паспорта в `fixtures.specs[type]` или общем `SPECS[type]`.
 - `GROUPS`: группы приборов с описанием назначения и линий питания.
 - `GROUP_SETS`: наборы для кнопок быстрого включения в панели света.
 - `BAR_DEPTH`: соответствие между идентификаторами подвижных подъёмов и их глубиной $d$.
@@ -115,11 +115,11 @@ description: >-
 | `status` | `'ready' \| 'draft'` | Статус готовности. `'ready'` — выверена; `'draft'` — черновик (открывается, снабжена пометкой). |
 | `meta` | `Object` | `{ type: string, seats?: number, note?: string }` — данные для карточки каталога и модального селектора. |
 | `caps` | `Capabilities` | Флаги возможностей оборудования (см. ниже). Интерфейс скрывает отсутствующие элементы. |
-| `layers` | `Array<[string, string, Object?]>` | Слои сцены `[ключ, подпись, опции]`. Слой `'lights'` обязателен. Порядок = битовая маска ссылки. **Только добавление в конец!** Максимум 30 слоёв. |
+| `layers` | `Array<[string, string, Object?]>` | Слои сцены `[ключ, подпись, { bp?, hidden?, default? }?]`. Слой `'lights'` обязателен; `hidden: true` или `default: false` скрывают слой по умолчанию. Порядок = битовая маска ссылки. **Только добавление в конец!** Максимум 30 слоёв. |
 | `views` | `Record<string, View>` | Словарь ракурсов. Порядок ключей задаёт порядок кнопок в UI. |
 | `defaultView` | `string` | Вид по умолчанию. Обязан существовать во `views` и иметь `type: 'persp'`. |
 | `camera` | `Object?` | `{ maxDistance?: number }` — максимальное удаление камеры в метрах. |
-| `rigging` | `Object \| null` | `{ list, describe?, controlNames? }` — подвижная механика. Если `caps.rigging === false`, строго `null`. |
+| `rigging` | `Object \| null` | `{ list, describe? }` — подвижная механика (`describe(cfg, stage) => Array<[string, string]>`). Если `caps.rigging === false`, строго `null`. |
 | `layouts` | `LayoutsCfg \| null` | Трансформируемый зал при `caps.layouts: true` (`list`, `default`, `shiftStep`, `steppers?`, `range`, `seats`, `build`, `animate?`), иначе строго `null`. При `steppers: false` степперы «Рядов / Сдвиг» скрываются, при `animate` переключение пользователем проигрывает плавный переход. |
 | `fixtures` | `FixturesCfg` | Полная конфигурация света (приборы, типы, группы, пол, обрезка). |
 | `lightPlans` | `{ full, lite }` | Группировка источников света для профилей высокой (`full`) и мобильной (`lite`) производительности. |
@@ -129,7 +129,7 @@ description: >-
 
 ### Флаги возможностей (`caps`):
 - `rigging: boolean` — наличие подвижных подъёмов (при `false` скрываются вкладка механики и слайдеры).
-- `counterweights: boolean` — канатно-противовесная система (может быть `true` только при `rigging: true`).
+- `counterweights: boolean` — канатно-противовесная система (может быть `true` только при `rigging: true`). Информационный флаг (вкладки не скрывает, но при `false` меняет текст справки `?` в `ui/desktop.js` со «штанкета/софита» на «подвижный подвес»).
 - `portable: boolean` — переносные прострельные приборы по планшету (при `false` блок скрывается).
 - `duty: boolean` — дежурный рабочий свет сцены.
 - `houseLight: boolean` — зальный зрительский свет.
@@ -186,6 +186,8 @@ description: >-
 11. **Параметрическая угловая циклорама и модульная UV-раскладка панелей (`fest-studio`):**
     - Трёхгранная циклорама (`fest-studio/build/cyclorama.js`) строится из 11 сопряжённых без щелей участков `buildPatch` (плоский пол с `FLOOR_LIFT = 0.003`, цилиндрические выкружки с сегментацией `ARC_SEG = { desktop: 16, mobile: 8 }` на $90^\circ$ — угол между соседними гранями $5{,}6^\circ / 11{,}25^\circ < 28^\circ$ порога `EdgesGeometry`, поэтому в режиме «чертёж» дуги не полосят, сферические углы $\frac{1}{8}$ сферы, стенки и вертикальные дуги) и передних торцевых заглушек под нижними скруглениями (`cycFrontCaps`).
     - Перфорированные акустические панели стен и потолка (`fest-studio/build/panels.js`) масштабируют UV-координаты кратно числу модулей (`u = span / modW`, `v = height / modH`), а высота холста процедурной текстуры `walnutPerfTex` (`core/materials.js`) масштабируется пропорционально высоте модуля панели, чтобы плотность перфорации, толщина швов и оттенок мипмапов совпадали на стенах и потолке.
+12. **Явная роль в режиме «чертёж» (`userData.bpRole`):**
+    В `Stage._bpApply` (`engine/stage.js`) не-`InstancedMesh` меши кресел/блитчера или приборов можно явно пометить `mesh.userData.bpRole = 'seatF' | 'seatK' | 'fixture'`, чтобы в режиме «чертёж» они получали соответствующий материал вместо стандартного `userData.static`.
 
 ---
 
@@ -193,7 +195,7 @@ description: >-
 
 ```javascript
 import { VENUE_CFG } from './config/dimensions.js';
-import { FIXTURES, TYPES, GROUPS, GROUP_SETS, AIM_NOTE, powerOf } from './config/fixtures.js';
+import { FIXTURES, TYPES, SPECS, GROUPS, GROUP_SETS, AIM_NOTE, powerOf } from './config/fixtures.js';
 import { buildBlackBox, blackBoxViews, blackBoxOverlays, blackBoxAmbient, seatCount } from '../_template/index.js';
 import { rectFloor } from '../../systems/fixtures.js';
 
@@ -205,11 +207,11 @@ const LIGHT_PLANS = {
 };
 
 export default {
-  id: 'roof',
-  name: 'Сцена под крышей',
+  id: 'my-hall',
+  name: 'Новая площадка',
   status: 'draft',
-  meta: { type: 'Трансформируемый зал', seats: seatCount(VENUE_CFG), note: 'черновик: размеры условные' },
-  caps: { rigging: false, counterweights: false, portable: false, duty: true, houseLight: true },
+  meta: { type: 'Чёрный кабинет', seats: seatCount(VENUE_CFG), note: 'черновик: размеры условные' },
+  caps: { rigging: false, counterweights: false, portable: false, duty: true, houseLight: true, layouts: false },
   layers: [
     ['hall', 'Зрительный зал'],
     ['walls', 'Стены и потолок'],
@@ -220,9 +222,11 @@ export default {
   defaultView: 'overview',
   camera: { maxDistance: 35 },
   rigging: null,
+  layouts: null,
   fixtures: {
     list: FIXTURES,
     types: TYPES,
+    specs: SPECS,
     groups: GROUPS,
     groupSets: GROUP_SETS,
     barDepth: {},
@@ -258,10 +262,11 @@ export default {
 1. **`app/src/venues/catalog.js`** — описание метаданных для стартовой страницы `index.html` и селектора сцен:
    ```javascript
    export const CATALOG = [
-     { id: 'big', name: 'Большая сцена', short: 'Большая', status: 'ready', type: 'Сцена-коробка с порталом', seats: 390 },
-     { id: 'chamber', name: 'Камерная сцена', short: 'Камерная', status: 'ready', type: 'Чёрный кабинет', seats: 102 },
+     { id: 'big', name: 'Большая сцена', short: 'Большая', status: 'ready', type: 'Сцена с порталом, приподнятым планшетом и подвижной механизацией', seats: 390 },
+     { id: 'chamber', name: 'Камерная сцена', short: 'Камерная', status: 'ready', type: 'Аудитория с фиксированным амфитеатром', seats: 102 },
      { id: 'roof', name: 'Сцена под крышей', short: 'Под крышей', status: 'ready', type: 'Трансформируемый зал в стиле «лофт»', seats: 90 },
-     // ...
+     { id: 'foyer', name: 'Фойе', short: 'Фойе', status: 'draft', type: 'Двухсветное фойе с парадной лестницей' },
+     { id: 'studio', name: 'Студия мультимедиа', short: 'Студия', status: 'ready', type: 'Съёмочный павильон с циклорамой', seats: 40 },
    ];
    ```
 2. **`app/src/venues/registry.js`** — регистрация ленивого загрузчика модуля:
@@ -270,6 +275,8 @@ export default {
      big: () => import('./fest-big/index.js'),
      chamber: () => import('./fest-chamber/index.js'),
      roof: () => import('./fest-roof/index.js'),
+     foyer: () => import('./fest-foyer/index.js'),
+     studio: () => import('./fest-studio/index.js'),
    };
    ```
 

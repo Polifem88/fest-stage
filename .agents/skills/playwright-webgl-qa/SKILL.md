@@ -14,18 +14,19 @@ description: >-
 На серверах CI (GitHub Actions) или локальных машинах без аппаратного ускорения запуск Chromium требует передачи флагов программной эмуляции WebGL:
 
 ```javascript
-// playwright.config.js
+// app/playwright.config.js (используется системный Google Chrome)
 use: {
+  channel: 'chrome',
   launchOptions: {
     args: [
-      '--enable-webgl',
-      '--use-gl=angle',
+      '--enable-unsafe-swiftshader',
       '--use-angle=swiftshader',
-      '--ignore-gpu-blocklist',
-      '--no-sandbox'
+      '--ignore-gpu-blocklist'
     ]
   }
 }
+// Переменная FEST_GPU=1 включает реальный GPU (--enable-gpu --use-angle=d3d11);
+// в perf.spec.js наоборот: по умолчанию реальный GPU, а FEST_SOFT=1 принудительно включает SwiftShader.
 ```
 
 ## 2. Программный мост между тестами и сценой (`window.__fest`)
@@ -53,23 +54,31 @@ window.__fest.setLayout({ id: 'arena' }); // сменить планировку
 window.__fest.flag('blueprint', true);  // переключение флагов (чертёж, сетка, размеры)
 window.__fest.layer('lights', false);   // включение/выключение слоёв
 
-// Выделение и состояние
+// Выделение, диагностика, экспорт и состояние
+window.__fest.select({ kind: 'rig', id: 'Sh5' }); // произвольный выбор (rig | fixture | null)
 window.__fest.selectFixture('38');      // выбор прибора по номеру
+window.__fest.describe();               // карточка выбранного объекта
+window.__fest.stats();                  // { calls, triangles, geometries, textures, frames }
+window.__fest.project([x, y, d]);       // экранные координаты точки { x, y }
 window.__fest.getState();               // текущее состояние для сериализации
 window.__fest.renderNow();              // принудительный синхронный кадр рендера
-const { fps } = await window.__fest.fps(3000); // замер FPS под нагрузкой
+window.__fest.exportPlanDXF();          // 2D DXF плана
+window.__fest.exportSectionDXF();       // 2D DXF разреза
+window.__fest.export3DDXF();            // 3D DXF сцены
+await window.__fest.exportGLB();        // бинарный GLB
+const { fps } = await window.__fest.fps(3000); // замер FPS за ms мс
 ```
 
 ## 3. Снятие скриншотов по матрице ракурсов и площадок
 
 Тестовый сценарий `tests/e2e/shots.spec.js` снимает скриншоты для проверки визуальной регрессии. Набор видов для каждой сцены динамически берётся из её паспорта (`window.__fest.views`):
 
-| Платформа | Разрешение | Ракурсы | Проверки |
+| Платформа | Профиль Playwright | Ракурсы | Проверки |
 |---|---|---|---|
-| **Desktop** | 1920×1080 | Все ракурсы сцены (зал, пульт, план-чертёж, план крупно, разрез, галереи) | Читаемость текста, отсутствие наложений, окраска экспликации по типам, корректность обрезки световых пятен |
-| **Mobile (Portrait)** | 390×844 (iPhone 14) | Общий вид, план, карточка прибора, открытая шторка | Положение шторки, портретный откат камеры (`portraitPullback`), размер кнопок $\ge 44$ px, всплывающие тосты |
-| **Mobile (Landscape)** | 844×390 | Общий вид, план | Перемещение шторки в правую боковую колонку, видимость сцены |
-| **Android** | 360×800 | Общий вид, план | Отсутствие горизонтального скролла на узких экранах |
+| **Desktop** | `desktop` (1920×1080, dpr 1) | Все ракурсы сцены (зал, пульт, план-чертёж, план крупно, разрез, галереи) | Читаемость текста, отсутствие наложений, окраска экспликации по типам, корректность обрезки световых пятен |
+| **Mobile (Portrait)** | `iphone` (`iPhone 13`, 390×664) | Общий вид, план, карточка прибора, открытая шторка | Положение шторки, портретный откат камеры (`portraitPullback`), размер кнопок $\ge 44$ px, всплывающие тосты |
+| **Mobile (Landscape)** | `iphone-land` (`iPhone 13 landscape`) | Общий вид, план | Перемещение шторки в правую боковую колонку, видимость сцены |
+| **Android** | `android` (`Pixel 5`, 393×727) | Общий вид, план | Отсутствие горизонтального скролла на узких экранах |
 
 ### Запуск скриншотов по площадкам:
 ```powershell
@@ -81,7 +90,7 @@ $env:VENUE='chamber'; npm run shots
 $env:VENUE='big'; npm run shots
 ```
 
-Модификаторы снимков (`applyShot` в `tests/e2e/helpers.js`; те же коды использует `parity.mjs`): перед каждым кадром сцена сбрасывается (механика на `rest`, свет включён, флаги чертежа выключены, выбор снят, трансформируемый зал — к планировке по умолчанию), затем применяются модификаторы через `+`: `bp`, `dims`, `grid`, `off`, `house`, `noduty`, `nums`, `haze`/`nohaze`, `pfloor`/`pstand`, `low`, `sel53`, `selSh5` и `lo-<id>` — планировка зала (`overview+lo-traverse`, `plan+lo-arena`). Дополнительные снимки площадки — словарь `EXTRA_SHOTS` в `shots.spec.js`.
+Модификаторы снимков (`applyShot` в `tests/e2e/helpers.js`; те же коды использует `parity.mjs`): перед каждым кадром сцена сбрасывается (механика на `rest`, свет включён, флаги чертежа выключены, выбор снят, трансформируемый зал — к планировке по умолчанию), затем применяются модификаторы через `+`: `bp`, `dims`, `grid`, `off`, `house`, `noduty`, `nums`, `haze`/`nohaze`, `pfloor`/`pstand`, `onlyC2`, `low`, `sel53`, `selSh5`, `mf2` (подвижная ферма `MF` Студии на 2 м), `selMF` и `lo-<id>` — планировка зала (`overview+lo-traverse`, `plan+lo-arena`, `overview+lo-unfolded`). Дополнительные снимки площадки — словарь `EXTRA_SHOTS` в `shots.spec.js`.
 
 Перед захватом кадра тесты всегда дожидаются стабилизации 3D-движка:
 ```javascript
@@ -98,13 +107,13 @@ await page.evaluate(() => window.__fest.renderNow());
 4. **Отсутствие утечек памяти Three.js:** 10 циклов переключения между площадками не должны увеличивать количество геометрий и текстур в памяти (`stage.renderer.info.memory`). У трансформируемого зала — то же при 10 циклах смены планировок (`std → traverse → empty → arena`): дельта геометрий, текстур и шейдерных программ ≤ 2; при включённом «чертеже» новые меши зала сразу получают его материалы.
 5. **Поддержка форматов ссылок:**
    - Новые ссылки каталога: `#v=chamber&s=...`; у трансформируемого зала в данных поле `lo` (без `lo` — планировка по умолчанию).
-   - Попытка перехода на площадку «скоро» (`#v=foyer`) открывает главную сцену с объясняющим тостом.
+   - Прямая ссылка на черновик (`#v=foyer`) открывает площадку; попытка перехода на неизвестную или `soon`-площадку (`#v=nonexistent`) открывает главную сцену с объясняющим тостом.
    - Старые ссылки формата v1 (`#s=...`) корректно открывают Большую сцену с восстановлением высот и света.
 6. **Размер тач-таргетов:** все элементы меню выбора площадок на мобильных имеют размер не менее $44 \times 44$ px.
 
 ## 5. Паритет-харнесс готовых площадок (`scripts/parity.mjs`)
 
-Гарантия 100 % стабильности готовых площадок (`status: 'ready'`, сейчас Большая, Камерная и Сцена под крышей) при доработках общего кода, экспорта и рефакторинге. Площадки и их сценарии — объект `VENUES` в `app/scripts/parity.mjs`; что все `ready` из `catalog.js` есть в `VENUES`, проверяет `tests/unit/parity-config.test.js`.
+Гарантия 100 % стабильности готовых площадок (`status: 'ready'`, сейчас Большая, Камерная, Сцена под крышей и Студия мультимедиа) при доработках общего кода, экспорта и рефакторинге. Площадки и их сценарии — объект `VENUES` в `app/scripts/parity.mjs`; что все `ready` из `catalog.js` есть в `VENUES`, проверяет `tests/unit/parity-config.test.js`.
 
 ```powershell
 # 1. Эталон — со СВЕЖЕЙ сборки master (или до правок); capture без каталога не запускается
@@ -139,20 +148,20 @@ node scripts/parity.mjs compare
    const client = await page.context().newCDPSession(page);
    await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
    ```
-2. Выполняется непрерывная анимация (облёт камеры или движение софитов) в течение 5 секунд.
-3. Допустимый критерий: средний FPS $\ge 50$, минимальный $1\%$ low $\ge 30$ FPS, отсутствие утечек памяти (геометрии и текстуры удаляются через `.dispose()`).
+2. Выполняется прогрев (`fps(800)`), затем непрерывный рендер в течение **3 секунд** (`window.__fest.fps(3000)`) и замер процессорного времени 20 кадров `stage.render()` (по умолчанию на реальном GPU через `--use-angle=d3d11`; `FEST_SOFT=1` принудительно включает SwiftShader — тогда FPS пишется только для сведения).
+3. Допустимые критерии (`app/tests/e2e/perf.spec.js`):
+   - средний FPS $\ge 30$ (`FPS_MIN = 30`, для сценариев без дымки, на реальном GPU);
+   - процессорное время кадра `cpuMs < 33,3 мс` (`1000 / FPS_MIN`);
+   - на мобильных профилях — бюджет `calls <= 150`, `triangles <= 200_000` (`MOBILE_BUDGET`).
 
 ## 7. Валидация мобильных кликабельных зон ($\ge 44 \times 44$ px)
 
-Playwright сканирует все интерактивные селекторы (`button`, `input`, `.touch-target`, `.venue-item`):
+Playwright (`tests/e2e/shots.spec.js`, `tests/e2e/venues.spec.js`) сканирует все видимые интерактивные элементы (`button, [role=button], input, select, summary` и `.venue-picker button, .brand-btn`):
 ```javascript
-const elements = await page.$$('button, .clickable, input[type="range"], .venue-item');
-for (const el of elements) {
-  const box = await el.boundingBox();
-  if (box && (box.width < 44 || box.height < 44)) {
-    throw new Error(`Element ${await el.evaluate(e => e.outerHTML)} is smaller than 44x44: ${box.width}x${box.height}`);
-  }
-}
+const small = await page.evaluate(() => [...document.querySelectorAll('button, [role=button], input, select, summary')]
+  .filter((el) => el.offsetParent && el.getClientRects().length && !el.closest('[hidden]'))
+  .map((el) => ({ r: el.getBoundingClientRect(), t: (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 30) }))
+  .filter(({ r }) => r.width > 0 && Math.min(r.width, r.height) < 44 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth));
 ```
 
 ## 8. Тесты экспорта DXF (кодировка Windows-1251)

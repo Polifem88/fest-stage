@@ -311,11 +311,12 @@ export function layoutPanel(stage, { compact = false } = {}) {
   stage.on('layout', upd);
   stage.on('state', upd);
   upd();
+  const hintText = stage.venue.texts?.layoutHint ?? (cfg.steppers === false ? '' : `«Рядов» убирает задние ряды, «Сдвиг» двигает весь зал поперёк рядов с шагом ${fmt(step, 1)} м.`);
   return h('div', { class: 'panel-layout' },
     h('h4', {}, 'Планировка зала'),
     h('div', { class: `layout-list ${compact ? 'grid-2' : 'grid-1'}` }, btns),
     steppers,
-    h('div', { class: 'hint' }, stage.venue.texts?.layoutHint ?? `«Рядов» убирает задние ряды, «Сдвиг» двигает весь зал поперёк рядов с шагом ${fmt(step, 1)} м.`),
+    hintText ? h('div', { class: 'hint' }, hintText) : null,
   );
 }
 

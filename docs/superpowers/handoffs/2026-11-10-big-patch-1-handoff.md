@@ -9,7 +9,7 @@
 3. `docs/superpowers/plans/2026-11-10-big-patch-1.md` — план: задачи 0–6 с интерфейсами, тестами, командами и чек-листами приёмки.
 4. ТЗ заказчика: `data/big/Патч 1/Новые замеры и изменения.md` (вне git) и фото там же — для визуальной сверки.
 5. Навыки проекта: `.agents/skills/theatrical-stage-rigging/SKILL.md`, `venue-module-authoring`, `playwright-webgl-qa`.
-6. Навык исполнения: `superpowers:executing-plans` (`C:\Users\Полифем\.gemini\config\plugins\superpowers\skills\executing-plans\SKILL.md`), а также `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `receiving-code-review` (Task 5) по ситуации.
+6. Навык исполнения: `superpowers:executing-plans`, а также `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `receiving-code-review` (Task 5) по ситуации.
 
 ## 1. Режим выполнения (решение заказчика)
 

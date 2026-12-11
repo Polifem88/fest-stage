@@ -35,7 +35,7 @@ export const INVENTORY = {
   C3: { BSW350: 3, SPOT585: 2, PLUTO: 4, WASHZOOM: 2 },
   bridges: { FRESNEL: 15, PROF_CW: 1, ETC26: 2 }, // по завцеху: 102 — Jr 50°, 107 — 19° (линза 14/26), 112 — 26°, 60 — Q400 WW+CW
   // по завцеху: RGBALC — по одному в каждой ложе (всего 4), BroPar — в дальних ложах.
-  // На схеме на сторону 5 LED-мест, в перечне 6 приборов: одного WW+CW на схеме нет.
+  // На схеме на сторону 5 LED-мест (3 PROF_CW + 2 PROF_RGB), 6-й прибор на сторону (BroPar UV) на схеме не нарисован.
   boxesEachSide: { PROF_CW: 3, PROF_RGB: 2, BROPAR: 1, COMPC: 6 },
   towerEach: { PROF_CW: 1, PAR64: 1, WASH760: 1 },
   galleries: { ETC26: 6, PAR64: 8 }, // по завцеху: ETC — по 2 на левой и правой, 2 на задней (в середине)

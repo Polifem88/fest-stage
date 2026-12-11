@@ -15,92 +15,53 @@ description: >-
 В инженерных 3D-инструментах экран смартфона имеет критически мало полезного пространства. Панели управления не должны перекрывать ключевую область сцены:
 
 ### Портретный режим (`portrait`)
-* **Паттерн:** Нижняя вытяжная шторка (Bottom Sheet).
-* **Состояния шторки:**
-  1. `peek` (минимальное): виден только заголовок и основные кнопки быстрого действия (свернуть/развернуть). Сцена открыта на $85\%$.
-  2. `half` (половина экрана): доступ к основным тумблерам групп и ракурсам.
-  3. `full` (во весь экран): детальная настройка, списки штанкетов и карточки приборов.
-* **Язычок шторки:** Высота не менее 44 px для уверенного захвата пальцем.
+* **Паттерн:** Нижняя вытяжная шторка (Bottom Sheet — `section.sheet[data-state]` в `app/src/ui/mobile.js`).
+* **Состояния шторки (2 состояния):**
+  1. `peek` (свёрнута): виден язычок `.handle` и нижняя панель вкладок `.mtabs`, содержимое `.sheet-body` скрыто (`display: none`), сцена максимально открыта.
+  2. `open` (развёрнута): открыта активная вкладка (списки механики, свет, зал, виды, слои); открытая шторка скрывает карточку `.card` (`.mobile[data-sheet=open] .card { display: none }`).
+* **Язычок шторки (`.handle`):** поддерживает тап и свайп по вертикали (`pointerdown`/`pointerup`, порог `±30 px`), высота кликабельной зоны $\ge 44$ px.
 
 ### Альбомный режим (`landscape`)
-* **Паттерн:** Боковая колонка (Side Drawer).
-* При повороте экрана шторка автоматически перестаёт быть нижней и превращается в боковую панель фиксированной ширины (например, 320 px) у правого края экрана.
-* Центральная и левая часть экрана полностью отдаются под 3D-вьюпорт. Всплывающие карточки и тосты привязываются к правому верхнему углу.
+* **Паттерн:** Боковая колонка справа (`.mobile .sheet`).
+* В альбомной ориентации шторка автоматически перестраивается к правому краю под шапкой (`width: min(420px, 50vw)`), карточка `.card` уходит к левому краю (`width: min(360px, 46vw)`), а тосты сдвигаются вправо.
 
 ```css
-@media (orientation: landscape) and (max-height: 500px) {
-  .mobile-sheet {
-    top: 52px;
-    bottom: 0;
-    right: 0;
-    left: auto;
-    width: 320px;
-    border-radius: 0;
-    transform: none;
-  }
+/* app/src/ui/style.css */
+@media (orientation: landscape) {
+  .mobile .toasts { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; max-width: 48vw; }
+  .mobile .sheet { left: auto; width: min(420px, 50vw); right: env(safe-area-inset-right); }
+  .mobile .sheet[data-state=open] { height: calc(100vh - 62px - env(safe-area-inset-top)); }
+  .mobile .card { left: max(8px, env(safe-area-inset-left)); right: auto; width: min(360px, 46vw); bottom: 8px; }
 }
 ```
 
 ## 2. Изоляция холста от паразитных жестов браузера
 
-Чтобы манипуляции с 3D-моделью не вызывали случайное обновление страницы (pull-to-refresh) или системный зум страницы:
-
-```css
-html, body {
-  overflow: hidden;
-  overscroll-behavior: none;
-  touch-action: none;
-  -webkit-touch-callout: none;
-  user-select: none;
-}
-
-canvas#stage-canvas {
-  touch-action: none;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-```
+Чтобы манипуляции с 3D-моделью не вызывали случайное обновление страницы (pull-to-refresh) или системный зум, `Stage._initEngine` выставляет `renderer.domElement.style.touchAction = 'none'` на холсте внутри `.viewport`, а фишки приборов `.mobile .chip` отключают выделение и контекстное меню (`user-select: none; -webkit-touch-callout: none`).
 
 ## 3. Жесты и тактильный отклик (Haptic Feedback)
 
 ### Долгое нажатие (Long-Press 500 мс)
-Для второстепенных быстрых действий (например, включение/выключение конкретного прибора без открытия его полной карточки):
+В панели «Свет» (`app/src/ui/common.js`, `compact: true`) для фишек приборов `.chip` реализовано долгое нажатие на **Pointer Events** (единая модель для тач-экранов и стилусов) с отменой при прокрутке и подавлением системного `contextmenu`:
 
 ```javascript
-let pressTimer = null;
-let startX = 0, startY = 0;
-
-element.addEventListener('touchstart', (e) => {
-  const touch = e.touches[0];
-  startX = touch.clientX;
-  startY = touch.clientY;
-  
-  pressTimer = setTimeout(() => {
-    // Вызов виброотклика
-    if (navigator.vibrate) {
-      navigator.vibrate(40); // короткий чёткий импульс 40 мс
-    }
-    onLongPress(element);
-    pressTimer = null;
+let timer = null, long = false, sx = 0, sy = 0;
+chip.addEventListener('pointerdown', (e) => {
+  long = false; sx = e.clientX; sy = e.clientY;
+  timer = setTimeout(() => {
+    long = true;
+    stage.setFixture(f.idx, !f.on);
+    navigator.vibrate?.(40); // тактильный импульс 40 мс
+    toast(`№ ${f.no} ${f.on ? 'включён' : 'выключен'}`, 1200);
   }, 500);
-}, { passive: true });
-
-element.addEventListener('touchmove', (e) => {
-  const touch = e.touches[0];
-  // Отмена при смещении пальца более чем на 10 px
-  if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) {
-    clearTimeout(pressTimer);
-    pressTimer = null;
-  }
-}, { passive: true });
-
-element.addEventListener('touchend', () => {
-  if (pressTimer) {
-    clearTimeout(pressTimer);
-    pressTimer = null;
-  }
 });
+chip.addEventListener('pointermove', (e) => {
+  if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { clearTimeout(timer); timer = null; }
+});
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) {
+  chip.addEventListener(ev, () => { clearTimeout(timer); timer = null; });
+}
+chip.addEventListener('contextmenu', (e) => e.preventDefault());
 ```
 
 ## 4. Стандарт интерактивных зон ($\ge 44 \times 44$ px)
@@ -123,11 +84,11 @@ element.addEventListener('touchend', () => {
      min-height: 44px;
    }
    ```
-3. Ползунки штанкетов и софитов должны поддерживать кнопки точной подстройки «$\pm 0{,}1 \text{ м}$» рядом со слайдером, так как попасть пальцем в точности до сантиметра на узком экране затруднительно.
+3. В карточке выбранного подъёма (`infoCard`, `.card-btns` в `app/src/ui/common.js`) размещаются кнопки точной подстройки «$\pm 0{,}1 \text{ м}$», пределов `⤒ max` / `⤓ min` и сброса `↺` (в списке `rigPanel` используется ползунок с шагом `0,05 м` и числовое поле ввода `<input type="number" step="0.05">`).
 
 ## 5. Всплывающие уведомления (Toasts)
 
-* Не должны перекрывать активные управляющие элементы.
-* В портретном режиме: выводятся сверху под панелью заголовка (`top: 60px; left: 50%; transform: translateX(-50%)`).
-* В альбомном режиме: сдвигаются вправо (`right: 330px; left: auto`).
-* Время жизни: 1500–2500 мс с плавной анимацией затухания.
+* Не должны перекрывать активные управляющие элементы (при открытии `.share-menu` существующие `.toast` удаляются).
+* В портретном режиме: выводятся сверху под шапкой (`top: calc(env(safe-area-inset-top) + 58px)`, по центру).
+* В альбомном режиме: сдвигаются к правому краю (`left: auto; right: max(12px, env(safe-area-inset-right)); max-width: 48vw`), не перекрывая карточку слева.
+* Время жизни по умолчанию: `2200 мс` (для отменяемых действий «Всё вверх/вниз/исходное» — `4000 мс`).

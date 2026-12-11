@@ -1,5 +1,8 @@
 # Студия мультимедиа (`studio`) — перевод в `ready`: спецификация
 
+> [!NOTE]
+> **Историческая спецификация (реализована, площадка `ready` в `master`, `e1c4a9c`).** В ходе раундов приёмки R1/R2 уточнены: `row0D = -3,60`, `sideSplayDeg = [5.5, 4.6, 3.8, 3]`, клон `velvetOrange` для занавеса, цели `№ 1–3`, короткие подписи `GROUP_SETS` и вида `ceiling`, `tChairs` с `p > 0,70`, скос обрезки пятен `pool-studio`, `userData.bpRole`. Актуальный SSOT — код `app/src/venues/fest-studio/` и `ASSUMPTIONS.md`.
+
 Дата: 24.11.2026.  
 Базовый документ черновика: [`docs/superpowers/specs/2026-11-04-fest-studio-draft-design.md`](2026-11-04-fest-studio-draft-design.md).  
 Новые исходные материалы (`data/studio/`, вне git):

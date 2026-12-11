@@ -772,8 +772,8 @@ export function buildSectionDXF(stage) {
   const H = DIM.hall;
   const HALL_BACK_D = -H.portalToBoothWall; // -18.0
   const P1 = HALL_CONTOUR_BY_ID.P1;
-  const E1 = HALL_CONTOUR_BY_ID.E1; // d = -17.7418
-  const E2 = HALL_CONTOUR_BY_ID.E2; // d = -20.3418
+  const E1 = HALL_CONTOUR_BY_ID.E1; // d = -17.5368
+  const E2 = HALL_CONTOUR_BY_ID.E2; // d = -20.1868
   const UPY = DIM.galleries.upperY; // 5.7
   const FRY = DIM.galleries.frontY; // 6.2
   const LOWY = DIM.galleries.lowerY; // 2.2
@@ -1002,7 +1002,7 @@ export function buildSectionDXF(stage) {
     dxf.addRect(X(t.d + h2), t.y - h2, X(t.d - h2), t.y + h2, { layer: 'AR_GALLERIES' });
     dxf.addText(X(t.d), t.y - h2 - 0.3, `Ферма ДО ${i + 1}`, { layer: 'AR_GALLERIES', height: 0.14, align: 'center' });
   });
-  // Рамы лож Л1/П1 (d=-6.2, Y=4.2) и Л2/П2 (d=-12.5, Y=4.6), прострелы (d=-1.6, Y=2.2..5.2)
+  // Рамы лож Л1/П1 (d=-6.2, Y=4.2) и Л2/П2 (d=-12.5, Y=4.3), прострелы (d=-1.6, Y=2.2..5.2)
   for (const [lbl, bx] of [['Ложа 1', DIM.hallRig.boxes.L1], ['Ложа 2', DIM.hallRig.boxes.L2]]) {
     dxf.addRect(X(bx.d + bx.w / 2), bx.y - bx.h / 2, X(bx.d - bx.w / 2), bx.y + bx.h / 2, { layer: 'AR_GALLERIES', ltype: 'DASHED' });
     dxf.addText(X(bx.d), bx.y + bx.h / 2 + 0.18, lbl, { layer: 'AR_GALLERIES', height: 0.15, align: 'center' });

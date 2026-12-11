@@ -14,7 +14,6 @@ const SPANSET_R = 0.022; // радиус петли текстильного с�
 const SPANSET_SPREAD = 0.045; // разнос ветвей спансета вдоль поперечной фермы
 const HOOK_R = 0.014; // радиус переходного звена/крюка под лебёдкой
 const LABEL_X_OFF = 0.32;
-const LABEL_Y_OFF = 0.08;
 
 function mergeAll(list) {
   const out = list.map((g) => (g.index ? g.toNonIndexed() : g));

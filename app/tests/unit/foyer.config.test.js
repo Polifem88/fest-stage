@@ -401,6 +401,7 @@ describe('Фойе · конфигурация (SSOT)', () => {
     // реестр оставшихся допущений после замеров 24.11 (ASSUMPTIONS.md §1.5)
     expect(FOYER.zones.passage.assumption).toBe(true);        // M7
     expect(FOYER.zones.sideCorridor.assumption).toBe(true);   // M7
+    expect(FOYER.zones.buffet.assumption).toBe(true);
     expect(FOYER.stairs.underStorage.assumption).toBe(true);
     expect(FOYER.zones.wardrobe.rackAssumption).toBe(true);
     expect(FOYER.trusses.posts.find((p) => p.id === 'С-2').assumption).toBe(true);

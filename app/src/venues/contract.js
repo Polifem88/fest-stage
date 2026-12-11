@@ -34,7 +34,7 @@ import { SPECS } from '../library/specs.js';
  *           Порядок layouts.list — часть формата ссылки (поле lo): только добавлять в конец
  *
  * @typedef {{rigging:boolean, counterweights:boolean, portable:boolean, duty:boolean, houseLight:boolean, layouts:boolean}} Capabilities
- *           counterweights — информационный флаг (противовесы строит сама площадка), интерфейс по нему ничего не скрывает
+ *           counterweights — информационный флаг (противовесы строит сама площадка; вкладки не скрывает, уточняет текст справки ? в ui/desktop.js)
  * @typedef {{id:string, rows:number, shift:number}} LayoutState   — shift в шагах shiftStep
  * @typedef {{list: Array<{id:string, name:string, rowsMax:number}>, default:string, shiftStep:number,
  *            steppers?:boolean,

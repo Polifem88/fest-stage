@@ -34,7 +34,7 @@ export function buildArchitecture(batch, M) {
   const modCW = PC.w + PC.seam, modCH = PC.h + PC.seam;
   const uvD = { u0: -modW / 2, du: modW, v0: 0, dv: modH };
   const uvX = { u0: -R.d1, du: modW, v0: 0, dv: modH };
-  const uvYWall = { u0: -modW / 2, du: modW, v0: -R.d1, dv: modW };
+  const uvYWall = { u0: -modW / 2, du: modW, v0: -R.d1, dv: modH };
   const uvCeil = { u0: -modCW / 2, du: modCW, v0: -STUDIO.panels.ceilOriginD, dv: modCH };
 
   // ===========================================================================

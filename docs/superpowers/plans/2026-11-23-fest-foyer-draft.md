@@ -412,18 +412,18 @@ Show the user key rendered views (`overview`, `atrium1f`, `gallery2f`, `section+
 Serve `app/dist/` or `npm.cmd run dev` and let the user inspect `#v=foyer` interactively (desktop + mobile). Apply any tweaks requested, then re-verify `npm.cmd run check` and `parity.mjs compare`.
 *(Решение заказчика 23.11.2026: замечаний много — публикацию в `master` откладываем; ветка `foyer` залита на `origin/foyer` без слияния в `master` для дальнейших правок в следующих диалогах.)*
 
-- [ ] **Step 2: Update project docs (`AGENTS.md`, skills) and commit**
+- [x] **Step 2: Update project docs (`AGENTS.md`, skills) and commit** *(выполнено после аудит-патча 1.1 в `001770e`)*
 
 ```powershell
 git add AGENTS.md .agents/skills/venue-module-authoring/SKILL.md
 git commit -m "Фойе (этап 1): обновление документации (статус черновика)"
 ```
 
-- [ ] **Step 3: Check 10-commit backup rule before/after merge**
+- [x] **Step 3: Check 10-commit backup rule before/after merge** *(проверено при слиянии `001770e`)*
 
 Run: `git rev-list --count HEAD` — if `% 10 === 0` (or passed a multiple of 10), run `cd app; npm.cmd run backup` and verify `VERIFIED (100% MATCH)` + ZIP (`tar.exe -tf`).
 
-- [ ] **Step 4: STOP POINT — Merge `foyer → master` and `git push` (ONLY after explicit user «ок»)**
+- [x] **Step 4: STOP POINT — Merge `foyer → master` and `git push` (ONLY after explicit user «ок»)** *(влито в `master` коммитом `001770e` после аудит-патча 1.1)*
 
 ```powershell
 git checkout master

@@ -8,7 +8,7 @@
 2. `docs/superpowers/specs/2026-11-04-fest-studio-draft-design.md` — **единственный источник размеров и решений** (координаты, помещение, двери, окно, циклорама, фермы, потолок, паспорт, интерфейс без приборов, подходы, решения исполнителя).
 3. `docs/superpowers/plans/2026-11-04-fest-studio-draft.md` — план: задачи 0–9 с интерфейсами, тестами и командами.
 4. Навыки проекта: `.agents/skills/venue-module-authoring/SKILL.md` (основной), `playwright-webgl-qa`, `mobile-cad-touch-ux`, `theatrical-stage-rigging` (по ситуации).
-5. Навык исполнения: `superpowers:executing-plans` (`C:\Users\Полифем\.gemini\config\plugins\superpowers\skills\executing-plans\SKILL.md`), а также `test-driven-development`, `verification-before-completion`, `systematic-debugging` по ситуации.
+5. Навык исполнения: `superpowers:executing-plans`, а также `test-driven-development`, `verification-before-completion`, `systematic-debugging` по ситуации.
 6. Эталон реализации: `app/src/venues/fest-roof/` (config → build → index) и тест `app/tests/unit/roof.test.js` (заглушки материалов `fakeM`, подсчёт треугольников).
 
 ## 1. Режим выполнения (решение заказчика)

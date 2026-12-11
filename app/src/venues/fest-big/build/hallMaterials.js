@@ -3,7 +3,7 @@
 // Материалы записываются на объект M, чтобы sharedSet(stage.M) защищал их от dispose при смене сцен.
 import * as THREE from 'three';
 
-const BEIGE_UV_SCALE = 1.15; // 2 широких модуля по 1,15 м на грань 2,30 м (горизонтальные ламели + вертикальный шов)
+const BEIGE_UV_SCALE = 1.15; // ~2 широких модуля по 1,15 м на грань 2,25 м (горизонтальные ламели + вертикальный шов)
 
 function createBeigeSlatsTexture() {
   if (typeof document === 'undefined') return null;
